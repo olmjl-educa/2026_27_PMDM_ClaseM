@@ -24,6 +24,7 @@ class MainActivityNavegacion : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            AppNavegacion()
         }
     }
 } // Fin de MainActivityNavegacion
@@ -34,6 +35,43 @@ data object Inicio : NavKey
 
 @Serializable
 data class Mensaje(val texto: String) : NavKey
+
+// Coordinador de navegación
+@Composable
+fun AppNavegacion() {
+    val pilaPantallas = rememberNavBackStack(Inicio)
+
+    fun volver() {
+        if (pilaPantallas.size > 1) {
+            pilaPantallas.removeLastOrNull()
+        }
+    }
+
+    UT2_PY_Clase_MTheme {
+        NavDisplay(
+            backStack = pilaPantallas,
+            onBack = { volver() },
+            entryProvider = entryProvider {
+                entry<Inicio> {
+                    PantallaInicio(
+                        onVerTexto = { texto ->
+                            pilaPantallas.add(Mensaje(texto))
+                        }
+                    )
+                }
+                entry<Mensaje> { elementoPila ->
+                    PantallaMensaje(
+                      texto = elementoPila.texto,
+                      onVolver = { volver() },
+                      onAcerca = { }
+                    )
+                }
+            }
+        )
+    }
+}
+
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,7 +124,17 @@ fun PantallaMensaje(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Tu mensaje") })
+            TopAppBar(
+                title = { Text("Tu mensaje") },
+                navigationIcon = {
+                    IconButton(onClick = onVolver) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_atras),
+                            contentDescription = "Atrás"
+                        )
+                    }
+                }
+            )
         }
     ) { innerPadding ->
         Column(
@@ -99,6 +147,9 @@ fun PantallaMensaje(
             Text("Has escrito: $texto")
             Button(onClick = onAcerca) {
                 Text("Acerca de")
+            }
+            Button(onClick = onVolver) {
+                Text("Atrás")
             }
         }
     }
